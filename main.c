@@ -11,6 +11,36 @@ void encerra(char msg[]) {
 	exit(1);
 }
 
+int inputInt(char prompt[]);
+
+void limpaBuffer() {
+	int c;
+	while ((c = getchar()) != '\n' && c != EOF) {
+		// Limpa o que ficou no buffer do teclado
+	}
+}
+
+int lerSimNao(char prompt[]) {
+	int resp = inputInt(prompt);
+	while (resp != 0 && resp != 1) {
+		printf("Valor deve estar entre 0 e 1.\n");
+		resp = inputInt(prompt);
+	}
+	return resp;
+}
+int contaTipo(char plateia[NF][NC], char tipo) {
+	/*Conta quantas posições da matriz têm o valor informado*/
+	int cont = 0;
+	for (int i = 0; i < NF; i++) {
+		for (int j = 0; j < NC; j++) {
+			if (plateia[i][j] == tipo) {
+				cont++;
+			}
+		}
+	}
+	return cont;
+}
+
 /* Grava uma plateia vazia no arquivo já aberto.
 Não recebe a matriz porque escreve diretamente o caractere '-'. */
 void iniPlateia(FILE *fp) {
@@ -112,14 +142,27 @@ void mostraOcupacao(char plat[NF][NC]) {
 
 void vendaIngresso(char nomeArq[],char plat[NF][NC]) {
 	int poltrona, i, j;
+	int outro;
 	char tIngresso;
+
+	/* Com a plateia lotada: avisa e volta ao menu.*/
+	if (contaTipo(plat, '-') == 0) {
+		printf("Nao ha poltronas disponiveis para venda.\n");
+		return;
+	}
+
+	mostraPlateia(plat);
 
 	printf("VENDA DE INGRESSOS\n");
 	printf("\n--------------------------------------------------------------------------\n");
-
+    
+	outro = 1;
+	while(outro == 1) {
+		outro = 0;
+		
 	while(true) {
 		printf("Digite o numero da poltrona <1..%d> (zero encerra): ", NF * NC);
-		scanf("%d", &poltrona);
+		poltrona = inputInt("");
 
 		if(poltrona == 0) {
 			printf("\n--------------------------------------------------------------------------\n");
@@ -146,12 +189,24 @@ void vendaIngresso(char nomeArq[],char plat[NF][NC]) {
 
 	printf("Digite se a entrada eh (m)eia ou (i)nteira: ");
 	scanf(" %c", &tIngresso);
-
+    limpaBuffer();
+		if(tIngresso == 'M') {
+			tIngresso = 'm';
+		} else if(tIngresso == 'I') {
+			tIngresso = 'i';
+		}
 
 	while(tIngresso != 'i' && tIngresso != 'm' ) {
-		//Adicionar verificação para letras maíusculas
+		//Verificação para letras maíusculas OK
 		printf("Tipo de entrada invalido. Digite se a entrada eh (m)eia ou (i)nteira: ");
 		scanf(" %c", &tIngresso);
+		limpaBuffer();
+		if(tIngresso == 'M') {
+			tIngresso = 'm';
+		} else if(tIngresso == 'I') {
+			tIngresso = 'i';
+		}
+		
 
 	}
 
@@ -161,9 +216,23 @@ void vendaIngresso(char nomeArq[],char plat[NF][NC]) {
 	switch(tIngresso) {
 	case 'm':
 		printf("Poltrona vendida: %d - meia", poltrona);
+		break;
 	case 'i':
 		printf("Poltrona vendida: %d - inteira", poltrona);
 	}
+	printf("\n(Fileira %d, poltrona %d)\n", i + 1, j + 1);
+	/*Depois da venda verifica a lotacao e pergunta se vende outro ingresso*/
+	if (contaTipo(plat, '-') == 0) {
+		printf("Nao ha poltronas disponiveis para venda.\n");
+		return;
+	} else {
+		outro = lerSimNao("Deseja vender outro ingresso? (1-Sim / 0-Nao): ");
+		if (outro == 1) {
+			mostraPlateia(plat);
+	}
+
+	}
+}
 	printf("\n--------------------------------------------------------------------------\n");
 	printf("FIM VENDA DE INGRESSOS\n");
 }
@@ -174,6 +243,7 @@ int inputInt(char prompt[]) {
 	printf("%s", prompt);
 	while (1) {
 		scanf("%49s", str);
+		limpaBuffer();
 
 		i = (str[0] == '-') ? 1 : 0;
 
@@ -191,10 +261,15 @@ int inputInt(char prompt[]) {
 }
 void cancelaIngresso(char nomeArq[], char plat[NF][NC]) {
 	int poltrona, i, j;
+	int outro;
 	char tipo;
 
 	printf("CANCELAMENTO DE INGRESSOS\n");
 	printf("--------------------------------------------------------------------------\n");
+    
+	outro = 1;
+	while(outro == 1) {
+		outro = 0;
 
 	while (1) {
 		poltrona = inputInt("Digite a poltrona a cancelar (zero encerra): ");
@@ -230,7 +305,8 @@ void cancelaIngresso(char nomeArq[], char plat[NF][NC]) {
 	} else {
 		printf("Poltrona com venda cancelada: %d (inteira).\n", poltrona);
 	}
-
+	outro = lerSimNao("Deseja cancelar outro ingresso? (1-Sim / 0-Nao):\n ");
+	}
 	printf("--------------------------------------------------------------------------\n");
 	printf("FIM CANCELAMENTO DE INGRESSOS\n");
 }
