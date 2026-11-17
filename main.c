@@ -121,7 +121,7 @@ void mostraPlateia(char plat[NF][NC]) {
 void mostraOcupacao(char plat[NF][NC]) {
 	int qntMeia = 0;
 	int qntInt = 0;
-	printf("OCUPACAO\n");
+	printf("\nOCUPACAO");
 	printf("\n--------------------------------------------------------------------------\n");
 
 	for(int i=0; i < NF; i++) {
@@ -151,11 +151,11 @@ void vendaIngresso(char nomeArq[],char plat[NF][NC]) {
 		return;
 	}
 
-	mostraPlateia(plat);
-
-	printf("VENDA DE INGRESSOS\n");
-	printf("\n--------------------------------------------------------------------------\n");
+	
+	printf("\nVENDA DE INGRESSOS");
+	printf("\n--------------------------------------------------------------------------");
     
+	mostraPlateia(plat);
 	outro = 1;
 	while(outro == 1) {
 		outro = 0;
@@ -177,8 +177,6 @@ void vendaIngresso(char nomeArq[],char plat[NF][NC]) {
 
 		i = (poltrona - 1) / NC;
 		j = (poltrona - 1) % NC;
-
-		printf("\n%d\n", plat[i][j]);
 
 		if(plat[i][j] != '-') {
 			printf("Poltrona ocupada.\n");
